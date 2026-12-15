@@ -1,0 +1,183 @@
+{
+  "etiqueta": "v0",
+  "fecha": "2026-12-14T12:57:52.165Z",
+  "navegador": "Chromium 158.0.8127.107",
+  "aprobados": 2,
+  "total": 11,
+  "casos": [
+    {
+      "id": "CP-F01",
+      "tipo": "Funcional",
+      "owasp": "",
+      "flujo": "Paso 1 · Resistividad por promedio Wenner",
+      "ref": "Entradas válidas",
+      "entrada": "(a=1 m, R=30,7 Ω), (a=2 m, R=11,46 Ω), (a=3 m, R=5,04 Ω)",
+      "esperado": "ρ = promedio de 2·π·a·R = 143,97 Ω·m (tolerancia ±0,01)",
+      "obtenido": "Resistividad mostrada: 143,97 Ω·m",
+      "estado": "Aprobado",
+      "log": [
+        "Mostrado: \"143,97 Ω·m\"; esperado 143,97 Ω·m"
+      ],
+      "evidencia": "v0/CP-F01.png"
+    },
+    {
+      "id": "CP-F02",
+      "tipo": "Funcional",
+      "owasp": "",
+      "flujo": "Paso 2 · Diseño con 1 varilla y verificación contra objetivo",
+      "ref": "Valor de referencia y límite del objetivo",
+      "entrada": "ρ=100 Ω·m; 1 varilla Lr=3 m, b=0,0135 m; objetivo 5 Ω y luego 40 Ω",
+      "esperado": "Rg = ρ/(2πLr)·(ln(4Lr/b)−1) = 30,72 Ω; con objetivo 5 Ω «No cumple»; con 40 Ω «Cumple»",
+      "obtenido": "Rg = 30,72 Ω; objetivo 5 Ω → ✘ No cumple; objetivo 40 Ω → ✔ Cumple",
+      "estado": "Aprobado",
+      "log": [
+        "Rg mostrado \"30,72 Ω\", esperado 30,72 Ω",
+        "Veredicto objetivo 5 Ω: \"✘ No cumple (objetivo 5 Ω)\"",
+        "Veredicto objetivo 40 Ω: \"✔ Cumple (objetivo 40 Ω)\""
+      ],
+      "evidencia": "v0/CP-F02.png"
+    },
+    {
+      "id": "CP-F03",
+      "tipo": "Funcional",
+      "owasp": "",
+      "flujo": "Paso 1 · Mediciones Wenner (valores límite)",
+      "ref": "Valores fuera de rango",
+      "entrada": "Medición con a = −1 m y R = 5 Ω",
+      "esperado": "El sistema rechaza la entrada con un mensaje y no calcula ninguna resistividad",
+      "obtenido": "Acepta el valor y muestra ρ = -31,42 Ω·m; sin mensaje de error",
+      "estado": "Fallido",
+      "log": [
+        "Resultado mostrado: -31,42 Ω·m",
+        "Mensaje al usuario: \"Resistividad calculada.\""
+      ],
+      "evidencia": "v0/CP-F03.png"
+    },
+    {
+      "id": "CP-F04",
+      "tipo": "Funcional",
+      "owasp": "",
+      "flujo": "Paso 2 · Manejo de errores en parámetros",
+      "ref": "Parámetro degenerado",
+      "entrada": "ρ=100 Ω·m; 1 varilla con Lr = 0 m; objetivo 5 Ω",
+      "esperado": "Mensaje de error y NINGÚN veredicto de cumplimiento (el cálculo no es físicamente válido)",
+      "obtenido": "Muestra «Resistencia calculada — Ω ✔ Cumple (objetivo 5 Ω)»",
+      "estado": "Fallido",
+      "log": [
+        "Panel de resultado: \"Resistencia calculada — Ω ✔ Cumple (objetivo 5 Ω)\"",
+        "Mensaje: \"(ninguno)\""
+      ],
+      "evidencia": "v0/CP-F04.png"
+    },
+    {
+      "id": "CP-F05",
+      "tipo": "Funcional",
+      "owasp": "",
+      "flujo": "Proyectos · «Nuevo proyecto» reinicia el estado",
+      "ref": "Consistencia de estado",
+      "entrada": "Proyecto con config. «Conductor + 3 varillas», Lr=9 m, d=12 m y objetivo 2 Ω → «Nuevo proyecto»",
+      "esperado": "Tras «Nuevo proyecto» todo vuelve a los valores iniciales (config. Schwarz, Lr=3 m, objetivo 5 Ω, resistividad vacía)",
+      "obtenido": "Config. «v3», objetivo 2 Ω, Lr 9 m, ρ vacía",
+      "estado": "Fallido",
+      "log": [
+        "Config. tras reiniciar: v3; objetivo: 2; Lr (3 varillas): 9; resistividad: (vacía)"
+      ],
+      "evidencia": "v0/CP-F05.png"
+    },
+    {
+      "id": "CP-F06",
+      "tipo": "Funcional",
+      "owasp": "",
+      "flujo": "Reporte · esquema gráfico y listado de materiales (requisito del cliente, 25-11-2026)",
+      "ref": "Requisito nuevo",
+      "entrada": "ρ=100 Ω·m; «Conductor + 3 varillas» (valores por defecto) y «Malla con varillas, Schwarz» (por defecto)",
+      "esperado": "3 varillas y 7 m de conductor con esquema (d = 3,5 m, Lr = 3 m); malla 5 × 5 m, 24 m de conductor, 4 varillas y espaciamiento equivalente 3,57 m",
+      "obtenido": "v3: sin listado ni esquema; sch: sin listado ni esquema",
+      "estado": "Fallido",
+      "log": [
+        "v3: no existe listado de materiales ni esquema",
+        "sch: no existe listado de materiales ni esquema"
+      ],
+      "evidencia": "v0/CP-F06.png"
+    },
+    {
+      "id": "CP-S01",
+      "tipo": "Seguridad",
+      "owasp": "A05:2025 Inyección (XSS)",
+      "flujo": "Paso 1 / Reporte · campo «Nombre del proyecto»",
+      "ref": "Inyección de HTML/JS",
+      "entrada": "Nombre del proyecto = \"><img src=x onerror=\"window.__xss=(window.__xss||0)+1\">",
+      "esperado": "El texto se muestra como dato inerte (codificado); no se crea ningún elemento ni se ejecuta código",
+      "obtenido": "Código ejecutado 2 vez/veces; 1 elemento(s) <img> inyectado(s) en el DOM",
+      "estado": "Fallido",
+      "log": [
+        "Ejecuciones del payload: 2; elementos <img> inyectados: 1"
+      ],
+      "evidencia": "v0/CP-S01.png"
+    },
+    {
+      "id": "CP-S02",
+      "tipo": "Seguridad",
+      "owasp": "A08:2025 Fallas de integridad de software o datos",
+      "flujo": "Proyectos · abrir proyecto desde localStorage",
+      "ref": "Datos manipulados",
+      "entrada": "localStorage alterado: nombre con <img onerror>, resultado falso {Rg:0,01 Ω, ok:true} y clave __proto__",
+      "esperado": "El proyecto se valida y los resultados se recalculan (Rg=30,72 Ω → «No cumple»); no se ejecuta código ni se contamina el estado",
+      "obtenido": "Payload ejecutado 2 vez/veces; estado contaminado: sí; reporte muestra Rg = 0,01 Ω y «Cumple»",
+      "estado": "Fallido",
+      "log": [
+        "Ejecuciones del payload: 2; estado contaminado (__proto__): true; Rg en el reporte: 0,01 Ω; veredicto: Cumple"
+      ],
+      "evidencia": "v0/CP-S02.png"
+    },
+    {
+      "id": "CP-S03",
+      "tipo": "Seguridad",
+      "owasp": "A10:2025 Manejo inadecuado de condiciones excepcionales",
+      "flujo": "Paso 1 · gráfico de resistividad (entrada numérica extrema)",
+      "ref": "Denegación de servicio",
+      "entrada": "Medición 1: a = 2 m, R = 11 Ω; medición 2: a = 1e400 (fuera del rango numérico), R = 5 Ω",
+      "esperado": "La entrada se rechaza con un aviso al calcular y la aplicación sigue respondiendo (disponibilidad)",
+      "obtenido": "La pestaña queda colapsada (Aw, Snap) tras 2.7 s (bucle infinito en el gráfico)",
+      "estado": "Fallido",
+      "log": [
+        "Estado tras la entrada «1e400»: colapso (2.7 s, evento crash del renderizador)"
+      ],
+      "evidencia": "v0/CP-S03.png"
+    },
+    {
+      "id": "CP-S04",
+      "tipo": "Seguridad",
+      "owasp": "A02:2025 Configuración de seguridad incorrecta",
+      "flujo": "Entrega del sitio · CSP y cabeceras HTTP",
+      "ref": "Hardening",
+      "entrada": "Inspección de <meta CSP>, render.yaml y prueba de inyección de un manejador inline en el DOM",
+      "esperado": "CSP activa que bloquea scripts inline + cabeceras CSP, nosniff, X-Frame-Options, Referrer-Policy y HSTS declaradas",
+      "obtenido": "CSP: ausente; inyección inline EJECUTADA; cabeceras faltantes: 5 de 5",
+      "estado": "Fallido",
+      "log": [
+        "<meta CSP>: (no existe)",
+        "Manejador inline inyectado ejecutado: true; violaciones CSP registradas: 0",
+        "Cabeceras ausentes en render.yaml: Content-Security-Policy, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Strict-Transport-Security"
+      ],
+      "evidencia": "v0/CP-S04.png"
+    },
+    {
+      "id": "CP-S05",
+      "tipo": "Seguridad",
+      "owasp": "A03:2025 Fallas en la cadena de suministro de software",
+      "flujo": "Carga de la librería XLSX desde CDN (importar Excel)",
+      "ref": "Dependencia externa sin integridad",
+      "entrada": "El CDN devuelve un script alterado (simulado con interceptación de red) en lugar de xlsx.full.min.js",
+      "esperado": "El navegador verifica integridad (SRI) y rechaza el script alterado; la librería no se carga hasta que se necesita",
+      "obtenido": "El script alterado se ejecutó al abrir la página (1 solicitud al CDN, sin verificación de integridad)",
+      "estado": "Fallido",
+      "log": [
+        "Solicitudes al CDN al cargar la página: 1",
+        "Script alterado ejecutado al cargar: 1; tras intentar importar: 1",
+        "Mensaje al usuario: \"(ninguno)\""
+      ],
+      "evidencia": "v0/CP-S05.png"
+    }
+  ]
+}
